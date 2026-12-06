@@ -253,7 +253,7 @@ end
 
 function CampController:Start()
 	local lastSig = nil
-	ProfileController.Changed:Connect(function(profile)
+	local function onProfile(profile)
 		-- only rebuild the camp when stations or recruits change
 		local keys = {}
 		for k in profile.camp.stations do
@@ -268,7 +268,11 @@ function CampController:Start()
 			lastSig = sig
 			self:Draw()
 		end
-	end)
+	end
+	ProfileController.Changed:Connect(onProfile)
+	if ProfileController.Profile then
+		onProfile(ProfileController.Profile)
+	end
 	-- tick job timers in the open Camp tab
 	while true do
 		task.wait(1)
