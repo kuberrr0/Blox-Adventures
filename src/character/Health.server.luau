@@ -1,0 +1,1 @@
+-- Replaces Roblox's default health regen. Lanternfall handles regen in CharacterService.
