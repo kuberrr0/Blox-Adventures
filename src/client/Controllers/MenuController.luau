@@ -365,6 +365,10 @@ function MenuController:Close()
 	ClientState:set("MenuOpen", false)
 end
 
+function MenuController:IsOpen(tab)
+	return window ~= nil and window.Visible and (tab == nil or current == tab)
+end
+
 function MenuController:Toggle()
 	if window.Visible then
 		self:Close()
