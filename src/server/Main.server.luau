@@ -17,7 +17,7 @@ for _, name in ORDER do
 		if ok then
 			table.insert(loaded, { name = name, service = service })
 		else
-			warn("[Lanternfall] failed to load", name, service)
+			task.spawn(error, "[Lanternfall] failed to load " .. name .. ": " .. tostring(service))
 		end
 	end
 end
@@ -26,7 +26,7 @@ for _, entry in loaded do
 	if type(entry.service) == "table" and entry.service.Init then
 		local ok, err = pcall(entry.service.Init, entry.service)
 		if not ok then
-			warn("[Lanternfall] Init failed", entry.name, err)
+			task.spawn(error, "[Lanternfall] Init failed " .. entry.name .. ": " .. tostring(err))
 		end
 	end
 end
@@ -36,7 +36,7 @@ for _, entry in loaded do
 		task.spawn(function()
 			local ok, err = pcall(entry.service.Start, entry.service)
 			if not ok then
-				warn("[Lanternfall] Start failed", entry.name, err)
+				task.spawn(error, "[Lanternfall] Start failed " .. entry.name .. ": " .. tostring(err))
 			end
 		end)
 	end
