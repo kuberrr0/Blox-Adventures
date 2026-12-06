@@ -56,8 +56,14 @@ local function cacheJoints(character)
 	for name, partName in map do
 		local part = character:WaitForChild(partName, 5)
 		local motor = part and part:FindFirstChild(name)
-		if motor then
-			joints[name] = { motor = motor, base = motor.C0 }
+		-- only classic Motor6D joints with a writable C0 can be posed; skip anything else
+		if motor and motor:IsA("Motor6D") then
+			local ok = pcall(function()
+				motor.C0 = motor.C0
+			end)
+			if ok then
+				joints[name] = { motor = motor, base = motor.C0 }
+			end
 		end
 	end
 	local hum = character:WaitForChild("Humanoid", 5)
@@ -82,7 +88,12 @@ local function pose(name, time)
 	local p = POSES[name] or POSES.Rest
 	for jointName, j in joints do
 		local target = j.base * (p[jointName] or CFrame.identity)
-		TweenService:Create(j.motor, TweenInfo.new(time or 0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { C0 = target }):Play()
+		local ok = pcall(function()
+			TweenService:Create(j.motor, TweenInfo.new(time or 0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { C0 = target }):Play()
+		end)
+		if not ok then
+			joints[jointName] = nil -- this joint can't be posed; stop trying
+		end
 	end
 end
 
