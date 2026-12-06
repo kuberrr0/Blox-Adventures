@@ -120,7 +120,7 @@ function CombatController:TryAttack(kind)
 	end
 	if ClientState.Gliding then
 		if kind == "Heavy" and player:GetAttribute("Skyfall") then
-			Remotes.get("SkyfallLand"):FireServer("start")
+			require(script.Parent.TraversalController):Skyfall()
 		end
 		return
 	end
