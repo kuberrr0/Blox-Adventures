@@ -71,7 +71,26 @@ local function moveVector()
 	if controls then
 		return controls:GetMoveVector()
 	end
-	return Vector3.zero
+	-- fallback: read WASD / arrows / left stick directly (x = right, z = -forward)
+	local x, z = 0, 0
+	if UserInputService:IsKeyDown(Enum.KeyCode.W) or UserInputService:IsKeyDown(Enum.KeyCode.Up) then
+		z -= 1
+	end
+	if UserInputService:IsKeyDown(Enum.KeyCode.S) or UserInputService:IsKeyDown(Enum.KeyCode.Down) then
+		z += 1
+	end
+	if UserInputService:IsKeyDown(Enum.KeyCode.A) or UserInputService:IsKeyDown(Enum.KeyCode.Left) then
+		x -= 1
+	end
+	if UserInputService:IsKeyDown(Enum.KeyCode.D) or UserInputService:IsKeyDown(Enum.KeyCode.Right) then
+		x += 1
+	end
+	for _, s in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
+		if s.KeyCode == Enum.KeyCode.Thumbstick1 and s.Position.Magnitude > 0.2 then
+			x, z = s.Position.X, -s.Position.Y
+		end
+	end
+	return Vector3.new(x, 0, z)
 end
 
 local function stamina()
@@ -483,12 +502,17 @@ end
 
 -- Wiring ------------------------------------------------------------------------------------
 function TraversalController:Init()
-	local ok, module = pcall(function()
-		return require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule"))
+	-- Don't block startup waiting for Roblox's PlayerModule; use it if/when it shows up.
+	task.spawn(function()
+		local scripts = player:WaitForChild("PlayerScripts")
+		local pm = scripts:FindFirstChild("PlayerModule") or scripts:WaitForChild("PlayerModule", 30)
+		if pm then
+			local ok, module = pcall(require, pm)
+			if ok and module and module.GetControls then
+				controls = module:GetControls()
+			end
+		end
 	end)
-	if ok and module then
-		controls = module:GetControls()
-	end
 	hookHighlight = Instance.new("Highlight")
 	hookHighlight.FillColor = Color3.fromRGB(255, 210, 90)
 	hookHighlight.OutlineColor = Color3.fromRGB(255, 255, 255)

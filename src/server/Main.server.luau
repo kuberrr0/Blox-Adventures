@@ -22,11 +22,24 @@ for _, name in ORDER do
 	end
 end
 
+-- Init each in order, but never let one that yields block the rest for more than 3 seconds.
 for _, entry in loaded do
-	if type(entry.service) == "table" and entry.service.Init then
-		local ok, err = pcall(entry.service.Init, entry.service)
-		if not ok then
-			task.spawn(error, "[Lanternfall] Init failed " .. entry.name .. ": " .. tostring(err))
+	local m = entry.service
+	if type(m) == "table" and m.Init then
+		local done = false
+		task.spawn(function()
+			local ok, err = pcall(m.Init, m)
+			done = true
+			if not ok then
+				task.spawn(error, "[Lanternfall] Init failed " .. entry.name .. ": " .. tostring(err))
+			end
+		end)
+		local t0 = os.clock()
+		while not done and os.clock() - t0 < 3 do
+			task.wait()
+		end
+		if not done then
+			warn("[Lanternfall] Init of " .. entry.name .. " is still waiting; continuing startup")
 		end
 	end
 end

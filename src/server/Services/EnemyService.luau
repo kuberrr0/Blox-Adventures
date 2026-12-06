@@ -115,7 +115,7 @@ local function buildHuman(cfg)
 	end
 	-- simple weapon
 	local hand = model:FindFirstChild("RightHand")
-	if hand and #cfg.Attacks > 0 then
+	if hand and ((cfg.Attacks and #cfg.Attacks > 0) or cfg.Phases) then
 		local blade = Instance.new("Part")
 		blade.Name = "EnemyWeapon"
 		blade.Size = Vector3.new(0.4, 0.4, 4 * s)
