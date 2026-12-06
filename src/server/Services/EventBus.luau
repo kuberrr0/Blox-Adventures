@@ -13,4 +13,6 @@ return {
 	Crafted = Signal.new(), -- (player, itemId)
 	ProfileLoaded = Signal.new(), -- (player, profile)
 	ProfileChanged = Signal.new(), -- (player)
+	CrimeCommitted = Signal.new(), -- (player, kind, model) kind: "Assault" | "Murder"
+	BossEngaged = Signal.new(), -- (player, enemyId)
 }

@@ -85,7 +85,8 @@ local function loadProfile(player)
 		end
 		if not ok then
 			warn("[DataService] load failed", err)
-			if string.find(tostring(err), "API Services") or string.find(tostring(err), "403") then
+			local msg = tostring(err)
+			if string.find(msg, "API Services") or string.find(msg, "403") or string.find(msg, "publish") then
 				useMemory = true
 				return Util.deepCopy(TEMPLATE)
 			end
