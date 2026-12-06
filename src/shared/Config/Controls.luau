@@ -11,6 +11,7 @@ return {
 	{ Action = "LockOn", Keys = { Enum.KeyCode.T, Enum.UserInputType.MouseButton3, Enum.KeyCode.ButtonR3 }, Label = "T", Desc = "Lock on" },
 	{ Action = "Bow", Keys = { Enum.KeyCode.R, Enum.KeyCode.ButtonL1 }, Label = "R", Desc = "Hold to draw bow, release to fire" },
 	{ Action = "Hook", Keys = { Enum.KeyCode.C, Enum.KeyCode.DPadUp }, Label = "C", Desc = "Chainhook" },
+	{ Action = "Eat", Keys = { Enum.KeyCode.V, Enum.KeyCode.DPadRight }, Label = "V", Desc = "Quick-eat food (heal)" },
 	{ Action = "Lantern", Keys = { Enum.KeyCode.L, Enum.KeyCode.DPadDown }, Label = "L", Desc = "Lantern" },
 	{ Action = "Whistle", Keys = { Enum.KeyCode.H, Enum.KeyCode.DPadLeft }, Label = "H", Desc = "Whistle for your mount" },
 	{ Action = "Menu", Keys = { Enum.KeyCode.M, Enum.KeyCode.ButtonSelect }, Label = "M", Desc = "Menu (gear, skills, quests, map)" },

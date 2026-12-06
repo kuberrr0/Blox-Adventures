@@ -59,4 +59,107 @@ function InventoryService:Pay(player, cost)
 	return true
 end
 
+local SLOT_FOR = { Weapon = "Weapon", Bow = "Bow" }
+
+function InventoryService:Equip(player, itemId, slot)
+	local profile = DataService:Get(player)
+	if not profile then
+		return
+	end
+	if itemId == nil then
+		-- unequip a slot
+		if type(slot) == "string" and profile.equipped[slot] ~= nil then
+			profile.equipped[slot] = nil
+		else
+			return
+		end
+	else
+		local item = Items[itemId]
+		if not item or self:Count(player, itemId) < 1 then
+			return
+		end
+		local target = SLOT_FOR[item.Kind] or (item.Kind == "Armor" and item.Slot)
+		if not target then
+			return
+		end
+		profile.equipped[target] = itemId
+	end
+	DataService:MarkDirty(player)
+	local CharacterService = require(script.Parent.CharacterService)
+	CharacterService:UpdateWeaponVisual(player)
+	CharacterService:Refresh(player)
+end
+
+function InventoryService:UseItem(player, itemId)
+	local profile = DataService:Get(player)
+	local item = Items[itemId]
+	if not profile or not item or item.Kind ~= "Food" then
+		return false
+	end
+	local character = player.Character
+	local hum = character and character:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 then
+		return false
+	end
+	local CharacterService = require(script.Parent.CharacterService)
+	local state = CharacterService:Get(player)
+	if state and os.clock() < (state.eatReadyAt or 0) then
+		return false
+	end
+	if not self:Remove(player, itemId, 1) then
+		return false
+	end
+	if state then
+		state.eatReadyAt = os.clock() + 1.2
+	end
+	hum.Health = math.min(hum.MaxHealth, hum.Health + (item.Heal or 0))
+	if item.Buff then
+		CharacterService:AddBuff(player, item.Buff.Stat, item.Buff.Amount, item.Buff.Duration)
+	end
+	Remotes.get("Notify"):FireClient(player, { Kind = "Item", Text = "Ate " .. item.Name })
+	return true
+end
+
+-- Eat the smallest food that heals most of the missing health (quick-eat key).
+function InventoryService:QuickEat(player)
+	local profile = DataService:Get(player)
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not profile or not hum then
+		return
+	end
+	local missing = hum.MaxHealth - hum.Health
+	local best, bestHeal
+	for id, n in profile.inventory do
+		local item = Items[id]
+		if n > 0 and item and item.Kind == "Food" then
+			local heal = item.Heal or 0
+			local score = math.abs(heal - missing)
+			if not bestHeal or score < bestHeal then
+				best, bestHeal = id, score
+			end
+		end
+	end
+	if best then
+		self:UseItem(player, best)
+	else
+		Remotes.get("Notify"):FireClient(player, { Kind = "Warn", Text = "No food. Cook some at a cookfire." })
+	end
+end
+
+function InventoryService:Start()
+	Remotes.get("Equip").OnServerEvent:Connect(function(player, itemId, slot)
+		if itemId ~= nil and type(itemId) ~= "string" then
+			return
+		end
+		self:Equip(player, itemId, slot)
+	end)
+	Remotes.get("UseItem").OnServerEvent:Connect(function(player, itemId)
+		if itemId == "__quick" then
+			self:QuickEat(player)
+		elseif type(itemId) == "string" then
+			self:UseItem(player, itemId)
+		end
+	end)
+end
+
 return InventoryService
