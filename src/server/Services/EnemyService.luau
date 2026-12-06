@@ -55,6 +55,43 @@ local function healthBar(model, cfg, head)
 	return fill
 end
 
+-- Roblox's own default R15 idle/walk animations (public, usable in any game).
+local DEFAULT_IDLE = "rbxassetid://507766388"
+local DEFAULT_WALK = "rbxassetid://507777826"
+
+local function animateHuman(model)
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	if not hum then
+		return
+	end
+	local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum)
+	local function load(id)
+		local a = Instance.new("Animation")
+		a.AnimationId = id
+		local ok, track = pcall(function()
+			return animator:LoadAnimation(a)
+		end)
+		return ok and track or nil
+	end
+	local idle, walk = load(DEFAULT_IDLE), load(DEFAULT_WALK)
+	if idle then
+		idle.Looped = true
+		idle:Play()
+	end
+	if walk then
+		walk.Looped = true
+		hum.Running:Connect(function(speed)
+			if speed > 0.5 then
+				if not walk.IsPlaying then
+					walk:Play(0.15)
+				end
+				walk:AdjustSpeed(math.clamp(speed / 14, 0.6, 2))
+			elseif walk.IsPlaying then
+				walk:Stop(0.2)
+			end
+		end)
+	end
+end
 local function buildHuman(cfg)
 	local desc = Instance.new("HumanoidDescription")
 	local skin = Color3.fromRGB(200, 160, 130)
@@ -136,6 +173,7 @@ local function buildBeast(cfg)
 		end
 	end
 	local hum = Instance.new("Humanoid")
+	hum.RequiresNeck = false
 	hum.HipHeight = legH - 0.2
 	hum.RigType = Enum.HumanoidRigType.R15
 	hum.Parent = model
@@ -196,6 +234,9 @@ local function spawnEnemy(spawner, id)
 		e.healthFill = healthBar(model, cfg, head)
 	end
 	EnemyService.ByModel[model] = e
+	if cfg.Body == "Human" then
+		task.spawn(animateHuman, model)
+	end
 
 	hum.HealthChanged:Connect(function(h)
 		if e.healthFill then
@@ -280,7 +321,7 @@ function EnemyService:Damage(e, amount, info)
 				EventBus.CrimeCommitted:Fire(player, "Assault", e.model)
 			end
 		end
-		if not e.target then
+		if not e.target and not e.cfg.Civilian then
 			e.target = player
 		end
 		local profile = DataService:Get(player)

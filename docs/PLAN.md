@@ -1,5 +1,7 @@
 # Lanternfall: Implementation Plan
 
+> **Status (2026-12-06):** Phases 0–7 are implemented in code on this branch. They are untested in Studio; see [STUDIO.md](STUDIO.md) for the test checklist.
+
 An original open-world action RPG for Roblox, built with Rojo.
 
 ## 1. Inspiration and the line we don't cross

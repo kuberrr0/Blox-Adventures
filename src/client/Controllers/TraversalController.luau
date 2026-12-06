@@ -494,7 +494,7 @@ function TraversalController:Init()
 	hookHighlight.OutlineColor = Color3.fromRGB(255, 255, 255)
 	hookHighlight.FillTransparency = 0.2
 	hookHighlight.Enabled = false
-	hookHighlight.Parent = player:WaitForChild("PlayerGui")
+	hookHighlight.Parent = camera
 end
 
 function TraversalController:Start()

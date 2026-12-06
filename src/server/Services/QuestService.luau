@@ -154,7 +154,7 @@ function QuestService:TalkQuestFor(player, npcId)
 end
 
 function QuestService:Start()
-	EventBus.ProfileLoaded:Connect(function(player, profile)
+	local function begin(player, profile)
 		if not profile.quests.completed.MQ1_Ambush and not profile.quests.active.MQ1_Ambush then
 			task.delay(4, function()
 				notify(player, { Banner = "Lanternfall", Text = "The Lantern Company has been scattered by the Red Pike. Find your people, Captain." })
@@ -162,7 +162,12 @@ function QuestService:Start()
 				self:StartQuest(player, "MQ1_Ambush")
 			end)
 		end
-	end)
+	end
+	EventBus.ProfileLoaded:Connect(begin)
+	-- profiles that loaded before this service started (e.g. Studio play solo)
+	for player, profile in DataService.Profiles do
+		begin(player, profile)
+	end
 	EventBus.Talked:Connect(function(player, npcId)
 		self:_each(player, "Talk", function(qid, i, obj)
 			if obj.Npc == npcId then

@@ -152,7 +152,7 @@ function QuestController:Init()
 	waypointPart.Transparency = 1
 	waypointPart.Size = Vector3.new(0.2, 0.2, 0.2)
 	waypointPart.Parent = workspace.CurrentCamera
-	waypointGui = UI.new("BillboardGui", { Size = UDim2.fromOffset(120, 46), AlwaysOnTop = true, Adornee = waypointPart, Enabled = false, Parent = gui })
+	waypointGui = UI.new("BillboardGui", { Size = UDim2.fromOffset(120, 46), AlwaysOnTop = true, ResetOnSpawn = false, Adornee = waypointPart, Enabled = false, Parent = player:WaitForChild("PlayerGui") })
 	UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(14, 14), Rotation = 45, BackgroundColor3 = T.Accent, Parent = waypointGui })
 	waypointText = UI.label({ Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 22), TextSize = 14, Font = T.FontBold, TextStrokeTransparency = 0.4, Parent = waypointGui })
 

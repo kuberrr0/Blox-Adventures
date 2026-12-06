@@ -238,7 +238,7 @@ function CharacterService:Refresh(player)
 		player:SetAttribute("GearScore", Items.gearScore(profile.equipped, profile.tiers))
 	end
 	local hum = Util.getHumanoid(player.Character)
-	if hum then
+	if hum and hum.Health > 0 then
 		local frac = hum.Health / math.max(hum.MaxHealth, 1)
 		hum.MaxHealth = stats.MaxHealth
 		hum.Health = math.clamp(frac * stats.MaxHealth, 1, stats.MaxHealth)
@@ -269,7 +269,12 @@ local function onCharacter(player, character)
 	state.blocking = false
 	state.grabbed = nil
 	state.mounted = nil
+	state.mountModel = nil
 	state.sprinting = false
+	state.gliding = false
+	state.climbing = false
+	player:SetAttribute("Mounted", nil)
+	player:SetAttribute("Blocking", false)
 	player:SetAttribute("Stamina", state.stamina)
 	local hum = character:WaitForChild("Humanoid", 10)
 	if not hum then

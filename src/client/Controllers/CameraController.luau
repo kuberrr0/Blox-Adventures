@@ -104,6 +104,7 @@ function CameraController:Init()
 	reticle.Name = "LockReticle"
 	reticle.Size = UDim2.fromOffset(26, 26)
 	reticle.AlwaysOnTop = true
+	reticle.ResetOnSpawn = false
 	reticle.Enabled = false
 	local dot = Instance.new("Frame")
 	dot.AnchorPoint = Vector2.new(0.5, 0.5)
