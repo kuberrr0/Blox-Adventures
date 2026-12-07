@@ -10,6 +10,8 @@ local Quests = require(Shared.Config.Quests)
 local Items = require(Shared.Config.Items)
 local Regions = require(Shared.Config.Regions)
 local Enemies = require(Shared.Config.Enemies)
+local Visuals = require(Shared.Visuals)
+local VisualConfig = require(Shared.Config.Visuals)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
 local EnemyService = require(script.Parent.EnemyService)
@@ -60,6 +62,13 @@ local function buildNpc(id, def)
 	end
 	model.Name = def.Name
 	model:SetAttribute("NpcId", id)
+	pcall(function()
+		if def.Board then
+			Visuals.dressProp(model.PrimaryPart, "BountyBoard", { fit = "Stretch", parent = model })
+		else
+			Visuals.dressOutfit(model, VisualConfig.Npcs[id] or VisualConfig.Npcs.Default, { tint = def.Color })
+		end
+	end)
 	local head = model:FindFirstChild("Head") or model.PrimaryPart
 	local bb = Instance.new("BillboardGui")
 	bb.Size = UDim2.fromOffset(180, 24)

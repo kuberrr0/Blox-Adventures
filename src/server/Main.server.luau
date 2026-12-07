@@ -6,7 +6,7 @@ local ORDER = {
 	"EventBus", "DataService", "WorldBuilder", "CharacterService", "InventoryService", "SkillService",
 	"EnemyService", "CombatService", "GatherService", "CraftingService", "TraversalService",
 	"MountService", "CampService", "QuestService", "NpcService", "DayNightService",
-	"MinigameService", "ReputationService", "PartyService",
+	"MinigameService", "ReputationService", "PartyService", "VisualService",
 }
 
 local loaded = {}

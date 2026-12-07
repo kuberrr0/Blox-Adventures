@@ -9,6 +9,8 @@ local Shared = ReplicatedStorage.Shared
 local Util = require(Shared.Util)
 local Remotes = require(Shared.Remotes)
 local Mounts = require(Shared.Config.Mounts)
+local Visuals = require(Shared.Visuals)
+local VisualConfig = require(Shared.Config.Visuals)
 local DataService = require(script.Parent.DataService)
 local CharacterService = require(script.Parent.CharacterService)
 local EnemyService = require(script.Parent.EnemyService)
@@ -117,6 +119,14 @@ function MountService:Mount(player, id)
 	weld.Part1 = body
 	weld.C0 = CFrame.new(0, -riderOffset, 0.4)
 	weld.Parent = body
+	body.CFrame = root.CFrame * weld.C0
+	-- 3D model: saddle under the rider's hips, hooves on the ground (keeps the greybox if not imported)
+	pcall(function()
+		local hipY = root.Position.Y - root.Size.Y / 2
+		local groundY = root.Position.Y - rootHeight
+		local seat = CFrame.new(body.Position.X, hipY - 0.3, body.Position.Z)
+		Visuals.dressCreature(model, VisualConfig.Mounts[id], { root = body, seat = seat, groundY = groundY })
+	end)
 	model.Parent = character
 	hum.HipHeight = state.mountRestore.HipHeight + def.HipHeight
 	hum.WalkSpeed = def.Speed
@@ -231,6 +241,12 @@ local function spawnWild(spot)
 	body.Anchored = true
 	body.CanCollide = true
 	model:PivotTo(CFrame.new(spot.Position + Vector3.new(0, 3.5 + def.Size.Y / 2, 0)) * CFrame.Angles(0, math.random() * 6, 0))
+	pcall(function()
+		local cf, size = model:GetBoundingBox()
+		Visuals.dressCreature(model, VisualConfig.WildMounts[id] or VisualConfig.Mounts[id], {
+			root = body, seat = CFrame.new(body.Position + Vector3.new(0, def.Size.Y / 2, 0)), groundY = cf.Position.Y - size.Y / 2,
+		})
+	end)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Tame"
 	prompt.ObjectText = "Wild " .. def.Name

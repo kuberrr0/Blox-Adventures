@@ -9,6 +9,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared.Remotes)
 local Config = require(Shared.Config.Combat)
 local Animations = require(Shared.Config.Animations)
+local AnimClips = require(Shared.AnimClips)
+local AnimPlayer = require(Shared.AnimPlayer)
 local ClientState = require(script.Parent.Parent.ClientState)
 local Input = require(script.Parent.Parent.Input)
 local CameraController = require(script.Parent.CameraController)
@@ -84,7 +86,32 @@ local function cacheJoints(character)
 	end
 end
 
+-- Held poses use the keyframe clips (AnimPlayer) when available; the C0 tweens below are the old fallback.
+local HELD = { Block = "Block", Bow = "BowDraw", Grab = "Grab" }
+local function clipPose(name)
+	local character = player.Character
+	if not character then
+		return false
+	end
+	for _, clip in HELD do
+		if clip ~= HELD[name] then
+			AnimPlayer.stop(character, clip, 0.15)
+		end
+	end
+	local clip = HELD[name]
+	if clip and AnimClips[clip] then
+		if not AnimPlayer.isPlaying(character, clip) then
+			AnimPlayer.play(character, clip, { hold = true, fade = 0.1 })
+		end
+		return true
+	end
+	return name == "Rest"
+end
+
 local function pose(name, time)
+	if clipPose(name) then
+		return
+	end
 	local p = POSES[name] or POSES.Rest
 	for jointName, j in joints do
 		local target = j.base * (p[jointName] or CFrame.identity)
@@ -101,6 +128,13 @@ end
 local function playSwing(key, windKey, hitKey, windup, recovery)
 	if tracks[key] then
 		tracks[key]:Play(0.05)
+		return
+	end
+	if AnimClips[key] and player.Character then
+		-- stretch the clip so its strike lands when the server resolves the hit
+		local clip = AnimClips[key]
+		local strike = 0.48 * clip.Length -- strike key sits about halfway through each attack clip
+		AnimPlayer.play(player.Character, key, { speed = strike / math.max(windup, 0.05), fade = 0.05 })
 		return
 	end
 	pose(windKey, windup * 0.9)

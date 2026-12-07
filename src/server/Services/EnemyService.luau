@@ -9,6 +9,8 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage.Shared
 local Util = require(Shared.Util)
 local Enemies = require(Shared.Config.Enemies)
+local Visuals = require(Shared.Visuals)
+local VisualConfig = require(Shared.Config.Visuals)
 local CampConfig = require(Shared.Config.Camp)
 local DataService = require(script.Parent.DataService)
 local EventBus = require(script.Parent.EventBus)
@@ -181,6 +183,28 @@ local function buildBeast(cfg)
 	return model
 end
 
+-- Swap the greybox for a 3D model when one is imported (no-op otherwise).
+local function dressEnemy(model, id, cfg)
+	local key = VisualConfig.Enemies[id]
+	if not key then
+		return
+	end
+	local ok, err = pcall(function()
+		if cfg.Body == "Human" then
+			Visuals.dressOutfit(model, key, { tint = cfg.Color })
+			local blade = model:FindFirstChild("EnemyWeapon")
+			if blade then
+				Visuals.dressWeapon(blade, VisualConfig.EnemyWeapons[id] or VisualConfig.EnemyWeapons.Default)
+			end
+		else
+			Visuals.dressCreature(model, key, { breakable = cfg.BreakablePart and cfg.BreakablePart.Name })
+		end
+	end)
+	if not ok then
+		warn("[EnemyService] could not dress", id, err)
+	end
+end
+
 -- Entities -------------------------------------------------------------------------------
 local function currentAttacks(e)
 	if e.cfg.Phases then
@@ -199,6 +223,7 @@ local function spawnEnemy(spawner, id)
 	if not model then
 		return
 	end
+	dressEnemy(model, id, cfg)
 	model.Name = cfg.Name
 	local hum = model:FindFirstChildOfClass("Humanoid")
 	local root = model:FindFirstChild("HumanoidRootPart")
@@ -510,6 +535,9 @@ local function doAttack(e, attack, targetRoot, targetPlayer)
 	e.hum:MoveTo(e.root.Position)
 	e.hum.AutoRotate = false
 	face(e, targetRoot.Position)
+	-- clients animate the model from these (VisualController)
+	e.model:SetAttribute("AttackWindup", attack.Windup)
+	e.model:SetAttribute("Attack", attack.Kind)
 	local scale = e.cfg.Scale or 1
 	local bodyReach = (e.cfg.Size and e.cfg.Size.Z / 2 or 1) + scale
 
@@ -630,6 +658,7 @@ local function doAttack(e, attack, targetRoot, targetPlayer)
 	end
 
 	task.wait(attack.Recovery or 0.5)
+	e.model:SetAttribute("Attack", nil)
 	e.hum.AutoRotate = true
 	e.busy = false
 end

@@ -51,12 +51,19 @@ local function setup(node)
 		depleted = true
 		InventoryService:Add(player, item, node:GetAttribute("Amount") or 1, "gather")
 		prompt.Enabled = false
-		node.Transparency = 0.85
+		-- nodes with a 3D model are invisible placeholders: the model fades via the Depleted attribute
+		node:SetAttribute("Depleted", true)
+		if not node:GetAttribute("HasVisual") then
+			node.Transparency = 0.85
+		end
 		node.CanCollide = false
 		task.delay(node:GetAttribute("Respawn") or 45, function()
 			depleted = false
 			prompt.Enabled = true
-			node.Transparency = originalTransparency
+			node:SetAttribute("Depleted", false)
+			if not node:GetAttribute("HasVisual") then
+				node.Transparency = originalTransparency
+			end
 			node.CanCollide = true
 		end)
 	end)
