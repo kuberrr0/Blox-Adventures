@@ -32,11 +32,17 @@ function MovementController:Dodge()
 	end
 	lastDodge = now
 	local dir = hum.MoveDirection * Vector3.new(1, 0, 1)
-	if dir.Magnitude < 0.1 then
+	local forward = dir.Magnitude >= 0.1
+	if not forward then
 		dir = -(root.CFrame.LookVector * Vector3.new(1, 0, 1)) -- backstep
 	end
 	dir = dir.Unit
 	Remotes.get("Dodge"):FireServer(dir)
+	-- roll toward the move direction (turn the body that way for the roll), or hop back
+	if forward then
+		root.CFrame = CFrame.lookAt(root.Position, root.Position + dir)
+	end
+	require(script.Parent.FxController):Dodge(player.Character, forward)
 
 	local duration = 0.28
 	local att = Instance.new("Attachment")

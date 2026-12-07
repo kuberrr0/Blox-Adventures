@@ -3,10 +3,10 @@
 local Services = script.Parent:WaitForChild("Services")
 
 local ORDER = {
-	"EventBus", "DataService", "WorldBuilder", "CharacterService", "InventoryService", "SkillService",
+	"EventBus", "FxService", "DataService", "WorldBuilder", "CharacterService", "InventoryService", "SkillService",
 	"EnemyService", "CombatService", "GatherService", "CraftingService", "TraversalService",
 	"MountService", "CampService", "QuestService", "NpcService", "DayNightService",
-	"MinigameService", "ReputationService", "PartyService", "VisualService",
+	"MinigameService", "ReputationService", "PartyService", "VisualService", "WeatherService",
 }
 
 local loaded = {}

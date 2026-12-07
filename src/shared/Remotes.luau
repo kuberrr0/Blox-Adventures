@@ -23,6 +23,8 @@ local EVENTS = {
 	"PayBounty", "PartyInvite", "PartyRespond", "ToggleLantern", "SkyfallLand",
 	-- data sync
 	"ProfileSync",
+	-- cosmetic broadcast (sounds, particles, other players' swings)
+	"Fx",
 }
 
 local FUNCTIONS = {

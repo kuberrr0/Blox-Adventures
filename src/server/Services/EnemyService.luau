@@ -15,6 +15,7 @@ local CampConfig = require(Shared.Config.Camp)
 local DataService = require(script.Parent.DataService)
 local EventBus = require(script.Parent.EventBus)
 local InventoryService = require(script.Parent.InventoryService)
+local FxService = require(script.Parent.FxService)
 
 local EnemyService = {}
 EnemyService.ByModel = {} -- [Model] = entity
@@ -361,6 +362,10 @@ function EnemyService:Damage(e, amount, info)
 	end
 	dmg = math.floor(dmg + 0.5)
 	e.hum.Health -= dmg
+	FxService:Emit("Hit", {
+		P = player, Pos = e.root.Position, Model = e.model, Dmg = dmg, Heavy = info.heavy, Crit = info.crit, Tick = info.poise == 0,
+		Arrow = info.arrow, Finisher = info.finisher, Big = (e.cfg.Scale or 1) > 1.6,
+	})
 
 	-- breakable part (e.g. antlers)
 	if e.breakHealth and e.breakHealth > 0 then
@@ -403,6 +408,7 @@ function EnemyService:Damage(e, amount, info)
 		fire.Size = 4
 		fire.Parent = e.root
 		Debris:AddItem(fire, 4)
+		FxService:Emit("Ignite", { Model = e.model, Pos = e.root.Position })
 		task.spawn(function()
 			while os.clock() < e.burnUntil and e.hum.Health > 0 do
 				task.wait(1)
@@ -419,6 +425,7 @@ function EnemyService:_onDeath(e)
 	end
 	e.dead = true
 	local cfg = e.cfg
+	FxService:Emit("EnemyDeath", { Pos = e.root.Position, Model = e.model, Boss = cfg.Boss, Big = (cfg.Scale or 1) > 1.6 })
 	if e.grabbedBy and CombatService then
 		CombatService:ReleaseGrab(e.grabbedBy)
 	end
@@ -537,6 +544,7 @@ local function doAttack(e, attack, targetRoot, targetPlayer)
 	face(e, targetRoot.Position)
 	-- clients animate the model from these (VisualController)
 	e.model:SetAttribute("AttackWindup", attack.Windup)
+	e.model:SetAttribute("AttackUnblockable", attack.Unblockable == true)
 	e.model:SetAttribute("Attack", attack.Kind)
 	local scale = e.cfg.Scale or 1
 	local bodyReach = (e.cfg.Size and e.cfg.Size.Z / 2 or 1) + scale

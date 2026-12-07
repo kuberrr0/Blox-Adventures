@@ -10,6 +10,8 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared.Remotes)
 local Regions = require(Shared.Config.Regions)
+local Audio = require(Shared.Audio)
+local AnimPlayer = require(Shared.AnimPlayer)
 local ClientState = require(script.Parent.Parent.ClientState)
 local Input = require(script.Parent.Parent.Input)
 local UI = require(script.Parent.Parent.UI.UI)
@@ -180,6 +182,8 @@ function TraversalController:Mantle(wallHit)
 		self:StopClimb(false)
 	end
 	local goal = CFrame.lookAt(top.Position + Vector3.new(0, 3, 0), top.Position + Vector3.new(0, 3, 0) + facing)
+	AnimPlayer.play(player.Character, "Mantle", { fade = 0.05 })
+	Audio.play("Mantle", root)
 	hum.PlatformStand = true
 	root.Anchored = true
 	local tw = TweenService:Create(root, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = goal })
@@ -241,6 +245,7 @@ function TraversalController:StartGlide()
 	end
 	ClientState:set("Gliding", true)
 	Remotes.get("Glide"):FireServer(true)
+	Audio.play("GlideOpen")
 	glideAtt = Instance.new("Attachment")
 	glideAtt.Parent = root
 	glideVel = Instance.new("LinearVelocity")
@@ -302,6 +307,7 @@ function TraversalController:Skyfall()
 	end
 	Remotes.get("SkyfallLand"):FireServer("start")
 	self:StopGlide()
+	require(script.Parent.AnimationController):SkyfallStart()
 	root.AssemblyLinearVelocity = Vector3.new(0, -140, 0)
 	task.spawn(function()
 		local t0 = os.clock()
@@ -312,6 +318,7 @@ function TraversalController:Skyfall()
 			end
 		end
 		Remotes.get("SkyfallLand"):FireServer("land")
+		require(script.Parent.AnimationController):SkyfallLand()
 		CameraController:Shake(1.2)
 		HUDController:Flash(Color3.fromRGB(255, 180, 100), 0.2)
 	end)
@@ -390,6 +397,7 @@ function TraversalController:Hook()
 		local troot = target:FindFirstChild("HumanoidRootPart")
 		if troot then
 			local cleanup = makeRope(root, troot.Position)
+			AnimPlayer.play(player.Character, "ChainThrow", { fade = 0.04 })
 			Remotes.get("Chainhook"):FireServer({ Kind = "Enemy", Model = target })
 			task.delay(0.35, cleanup)
 		end
@@ -409,6 +417,8 @@ function TraversalController:Hook()
 	end
 	ClientState:set("Hooking", true)
 	local cleanup = makeRope(root, point.Position)
+	Remotes.get("Chainhook"):FireServer({ Kind = "Point", Pos = point.Position }) -- others see the chain, everyone hears it
+	AnimPlayer.play(player.Character, "ChainThrow", { fade = 0.04 })
 	local att = Instance.new("Attachment")
 	att.Parent = root
 	local lv = Instance.new("LinearVelocity")

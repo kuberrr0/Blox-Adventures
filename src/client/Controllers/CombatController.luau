@@ -11,6 +11,7 @@ local Config = require(Shared.Config.Combat)
 local Animations = require(Shared.Config.Animations)
 local AnimClips = require(Shared.AnimClips)
 local AnimPlayer = require(Shared.AnimPlayer)
+local Audio = require(Shared.Audio)
 local ClientState = require(script.Parent.Parent.ClientState)
 local Input = require(script.Parent.Parent.Input)
 local CameraController = require(script.Parent.CameraController)
@@ -124,17 +125,23 @@ local function pose(name, time)
 	end
 end
 
--- Play an uploaded animation if configured, else the procedural swing.
+-- Play an uploaded animation if configured, else the keyframe clip (else the old procedural pose), plus the
+-- whoosh and slash arc (FxController). The clip is stretched so its strike lands when the server resolves the hit.
 local function playSwing(key, windKey, hitKey, windup, recovery)
+	local character = player.Character
+	local heavy = key == "Heavy" or key == "Finisher"
+	local combo = tonumber(string.match(key, "^Light(%d)$")) or 1
+	if character and key ~= "Finisher" then
+		require(script.Parent.FxController):Swing(character, heavy, windup, combo, false)
+	end
 	if tracks[key] then
 		tracks[key]:Play(0.05)
 		return
 	end
-	if AnimClips[key] and player.Character then
-		-- stretch the clip so its strike lands when the server resolves the hit
+	if AnimClips[key] and character then
 		local clip = AnimClips[key]
-		local strike = 0.48 * clip.Length -- strike key sits about halfway through each attack clip
-		AnimPlayer.play(player.Character, key, { speed = strike / math.max(windup, 0.05), fade = 0.05 })
+		local strike = (clip.Hit and clip.Hit > 0) and clip.Hit or 0.48 * clip.Length
+		AnimPlayer.play(character, key, { speed = strike / math.max(windup, 0.05), fade = 0.05 })
 		return
 	end
 	pose(windKey, windup * 0.9)
@@ -245,6 +252,7 @@ function CombatController:StartDraw()
 	end
 	drawing = true
 	drawStart = os.clock()
+	Audio.play("BowDraw")
 	if tracks.BowDraw then
 		tracks.BowDraw:Play(0.1)
 	else

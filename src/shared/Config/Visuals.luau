@@ -10,6 +10,7 @@ return {
 	PlayerOutfit = "Outfit_Hero",
 	-- Procedural creature animation (legs, head, tail, wings) is drawn on clients within this range.
 	AnimateRange = 260,
+	Locomotion = true, -- full-body idle/walk/run/sprint/jump clips for every character (AnimationController); false = Roblox default
 
 	Enemies = {
 		RedPikeGrunt = "Outfit_RedPike",

@@ -11,12 +11,12 @@ Everything falls back to the greybox when a model isn't imported yet, so the gam
 |---|---|
 | `assets/bundles/*.glb` | **Import these 3 files.** Creatures (9), Characters (10 outfits + 3 weapons), Props (30). |
 | `assets/models/*.glb` | The same 52 models one file each (use if a bundle import misbehaves). |
-| `assets/animations/*.rbxmx` | 22 R15 KeyframeSequences (attacks, riding, climbing, enemy swings) for optional upload. |
+| `assets/animations/*.rbxmx` | 53 R15 KeyframeSequences (locomotion, attacks, riding, climbing, enemy swings) for optional upload. See docs/AUDIO.md. |
 | `src/shared/Visuals.luau` | Loader: fits each model to its greybox placeholder, rig or R15 limbs. |
 | `src/shared/Config/Visuals.luau` | Which model replaces what, fit rules, lighting, terrain on/off, player outfit. |
 | `src/shared/Config/AssetManifest.luau` | Generated layout data (part sizes, joint pivots). Don't edit by hand. |
 | `src/server/Services/TerrainBuilder.luau` | Grass/snow/sand/basalt terrain, hills, mountain ring, pond and sea. |
-| `src/client/Controllers/VisualController.luau` | Creature gaits, riding poses, enemy attack swings (all client-side). |
+| `src/client/Controllers/VisualController.luau` | Creature gaits and enemy attack swings (client-side). Player locomotion/riding/traversal poses: `AnimationController.luau`. |
 | `tools/blender/` | Python scripts that build every model (`pip install bpy`, then `python3 tools/blender/build_assets.py`). |
 
 Budgets: every mesh part is under 15k triangles (Roblox's limit is 20k); a whole creature is 7k to 25k, a
@@ -40,10 +40,10 @@ character outfit 5k to 10k, most props under 3k. Parts get `RenderFidelity = Aut
    `assets/Assets.rbxm` in this repo, then in `default.project.json` add under `ReplicatedStorage`:
    `"Assets": { "$path": "assets/Assets.rbxm" }`. Now `rojo build` includes them.
 
-### Optional: let other players see your attack swings
+### Optional: upload the animations
 
-Your own swings, riding, climbing, gliding and all enemy attacks already animate on everyone's screen with no upload.
-The one gap: in a live server, other players see *your* sword swings only if they're uploaded animations.
+All clips, including your swings, already animate on everyone's screen with no upload (each client plays them
+from the `Fx` events). Uploading is only needed if you want Roblox's own Animator to play them instead.
 
 1. Drag `assets/animations/Light1.rbxmx` (and Light2-4, Heavy, Finisher, Dodge, Block, Grab, BowDraw) into Studio.
    Each appears as a KeyframeSequence in Workspace.

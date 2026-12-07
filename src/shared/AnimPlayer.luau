@@ -66,7 +66,10 @@ local function motorsOf(model)
 end
 
 -- Play a clip. opts: speed, fade (seconds), loop (override), hold (stay on the last frame until stopped),
--- weight (0..1), length (stretch the clip to this duration)
+-- weight (0..1), length (stretch the clip to this duration), priority (higher draws on top; default from the
+-- clip: locomotion 0, traversal/riding 1, actions 2), fadeOut (non-looping clips start blending out this long
+-- before their end so they hand back to whatever is underneath without snapping)
+local order = 0
 function AnimPlayer.play(model, clipName, opts)
 	local clip = Clips[clipName]
 	if not model or not clip then
@@ -75,7 +78,7 @@ function AnimPlayer.play(model, clipName, opts)
 	opts = opts or {}
 	local state = active[model]
 	if not state then
-		state = { motors = motorsOf(model), tracks = {} }
+		state = { motors = motorsOf(model), tracks = {}, freezeUntil = 0 }
 		active[model] = state
 		model.AncestryChanged:Connect(function(_, parent)
 			if not parent then
@@ -87,12 +90,35 @@ function AnimPlayer.play(model, clipName, opts)
 	if opts.length and opts.length > 0 then
 		speed = clip.Length / opts.length
 	end
+	order += 1
+	local old = state.tracks[clipName]
 	local track = {
-		clip = clip, t = 0, speed = speed, fade = opts.fade or 0.08, weight = 0, target = opts.weight or 1,
+		clip = clip, t = 0, speed = speed, fade = opts.fade or 0.08, weight = old and old.weight or 0, target = opts.weight or 1,
 		looped = opts.loop == nil and clip.Looped or opts.loop, stopping = false, hold = opts.hold,
+		priority = opts.priority or clip.Priority or 2, order = order, fadeOut = opts.fadeOut or clip.FadeOut or 0.12,
 	}
 	state.tracks[clipName] = track
 	return track
+end
+
+-- Fade a playing clip's weight toward w (0..1) without restarting it (used to blend locomotion).
+function AnimPlayer.setWeight(model, clipName, w, fade)
+	local state = active[model]
+	local track = state and state.tracks[clipName]
+	if track then
+		track.target = w
+		if fade then
+			track.fade = fade
+		end
+	end
+end
+
+-- Freeze every clip on a model for a moment (hit-stop on impact).
+function AnimPlayer.hitstop(model, duration)
+	local state = active[model]
+	if state then
+		state.freezeUntil = math.max(state.freezeUntil, os.clock() + duration)
+	end
 end
 
 function AnimPlayer.stop(model, clipName, fade)
@@ -102,6 +128,12 @@ function AnimPlayer.stop(model, clipName, fade)
 		track.stopping = true
 		track.fade = fade or track.fade
 	end
+end
+
+function AnimPlayer.time(model, clipName)
+	local state = active[model]
+	local track = state and state.tracks[clipName]
+	return track and track.t or nil
 end
 
 function AnimPlayer.isPlaying(model, clipName)
@@ -118,15 +150,25 @@ function AnimPlayer.setSpeed(model, clipName, speed)
 	end
 end
 
+local function byPriority(a, b)
+	if a.priority ~= b.priority then
+		return a.priority < b.priority
+	end
+	return a.order < b.order
+end
+
+local list = {}
 local function step(dt)
+	local now = os.clock()
 	for model, state in active do
 		if not model.Parent then
 			active[model] = nil
 			continue
 		end
-		local any = false
+		local tdt = now < state.freezeUntil and 0 or dt
+		table.clear(list)
 		for name, track in state.tracks do
-			track.t += dt * track.speed
+			track.t += tdt * track.speed
 			local len = track.clip.Length
 			if track.t >= len then
 				if track.looped then
@@ -137,6 +179,11 @@ local function step(dt)
 						track.stopping = true
 					end
 				end
+			elseif not track.looped and not track.hold and not track.stopping and len > track.fadeOut * 2
+				and track.t >= len - track.fadeOut then
+				-- start handing back early so the end of the clip blends into what's underneath
+				track.stopping = true
+				track.fade = track.fadeOut
 			end
 			local rate = dt / math.max(track.fade, 0.01)
 			if track.stopping then
@@ -145,19 +192,26 @@ local function step(dt)
 					state.tracks[name] = nil
 					continue
 				end
-			else
+			elseif track.weight < track.target then
 				track.weight = math.min(track.target, track.weight + rate)
+			elseif track.weight > track.target then
+				track.weight = math.max(track.target, track.weight - rate)
 			end
-			any = true
+			if track.weight > 0.001 then
+				table.insert(list, track)
+			end
+		end
+		table.sort(list, byPriority)
+		for _, track in list do
+			local w = math.clamp(track.weight, 0, 1)
+			local first = track.clip.Keys[1].J
 			for joint, motor in state.motors do
-				if track.clip.Keys[1].J[joint] then
-					local cf = sample(track.clip, track.t, joint)
-					local w = math.clamp(track.weight, 0, 1)
-					motor.Transform = motor.Transform:Lerp(cf, w)
+				if first[joint] then
+					motor.Transform = motor.Transform:Lerp(sample(track.clip, track.t, joint), w)
 				end
 			end
 		end
-		if not any and next(state.tracks) == nil then
+		if next(state.tracks) == nil then
 			active[model] = nil
 		end
 	end
