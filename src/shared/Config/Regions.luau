@@ -13,11 +13,11 @@ return {
 	},
 	Saltreach = {
 		Name = "Saltreach", Center = Vector3.new(900, 0, 0), Size = 560,
-		Ground = Color3.fromRGB(190, 180, 150), RecommendedGear = 170, Cold = false,
+		Ground = Color3.fromRGB(190, 180, 150), RecommendedGear = 150, Cold = false,
 	},
 	TheRift = {
 		Name = "The Rift", Center = Vector3.new(0, 0, 900), Size = 560,
-		Ground = Color3.fromRGB(70, 35, 30), RecommendedGear = 210, Cold = false,
+		Ground = Color3.fromRGB(70, 35, 30), RecommendedGear = 175, Cold = false,
 	},
 
 	-- Named points. Quests "Reach" these; NPCs and stations are placed relative to them.

@@ -34,7 +34,7 @@ function VisualService:ApplyLighting()
 		end
 	end
 	Lighting.GlobalShadows = true
-	-- Future lighting can only be chosen in Studio (Lighting > Technology); docs/MODELS.md says how.
+	-- The best lighting (Lighting.LightingStyle = Realistic, PrioritizeLightingQuality on) is set in Studio; docs/MODELS.md says how.
 	effect("Atmosphere", L.Atmosphere)
 	effect("BloomEffect", L.Bloom)
 	effect("ColorCorrectionEffect", L.ColorCorrection)

@@ -11,7 +11,7 @@ All 64 sounds live back to back in **one file**, so you only upload once (Roblox
    (or in Studio: **View → Asset Manager → Bulk Import**).
 2. Pick `assets/audio/Lanternfall_Audio.ogg` from this repo. Name it e.g. "Lanternfall Audio". Wait for moderation
    (usually a few minutes).
-3. Copy its asset id and paste it in `src/shared/Config/Audio.luau`:
+3. (Already done: the current file is uploaded as `91142296189115`.) Copy its asset id and paste it in `src/shared/Config/Audio.luau`:
    `AtlasId = "rbxassetid://1234567890",`
 4. Play. Swing, parry, whistle (H), stand in the rain. If it's silent, the Output says
    `no sound uploaded yet` (id missing) or shows a failed asset load (id wrong / still in moderation).

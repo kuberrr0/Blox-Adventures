@@ -33,7 +33,8 @@ character outfit 5k to 10k, most props under 3k. Parts get `RenderFidelity = Aut
 3. **Move them into Assets.** The three imported models appear in Workspace. Drag each into `ReplicatedStorage.Assets`.
    Inside you should see models named like `Creature_Horse`, `Outfit_RedPike`, `Tree_Oak`.
    (If a bundle comes in flattened, with no `Creature_...` sub-models, import those models from `assets/models/` one by one instead.)
-4. **Lighting (one click, big difference).** Select **Lighting** and set **Technology** to **Future**.
+4. **Lighting (one click, big difference).** Select **Lighting** and in Properties set **LightingStyle** to **Realistic**
+   and tick **PrioritizeLightingQuality**. (Older Studio versions call this **Technology = Future**.)
 5. **Play.** The Output shows `[WorldBuilder] greybox world built`; trees, houses, rocks, walls, enemies, NPCs,
    mounts and your character now use the models. Anything that still looks blocky has no model imported under its name.
 6. **Keep the models in Rojo (optional).** Right-click `ReplicatedStorage.Assets` → **Save to File** →
