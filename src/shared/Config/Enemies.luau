@@ -51,7 +51,7 @@ return {
 	},
 	RedPikeCaptain = {
 		Name = "Captain Brannoc", Body = "Human", Color = Color3.fromRGB(90, 10, 10), Scale = 1.3,
-		Health = 260, Speed = 14, AggroRange = 50, LeashRange = 80, Defense = 3,
+		Health = 340, Speed = 14, AggroRange = 50, LeashRange = 80, Defense = 3,
 		Grabbable = false, Poise = 80, Hostile = true, MiniBoss = true,
 		Attacks = {
 			{ Kind = "Melee", Damage = 14, Range = 8, Width = 7, Windup = 0.5, Recovery = 0.7, Cooldown = 1.3 },
@@ -114,7 +114,7 @@ return {
 		Drops = { { Item = "FrostCrystal", Min = 6, Max = 6, Chance = 1 }, { Item = "Hide", Min = 6, Max = 6, Chance = 1 } },
 		Emberglass = 4,
 		Unlock = "GliderUpgrade",
-		GearScore = 160,
+		GearScore = 150,
 	},
 	SaltreachWarden = {
 		Name = "Tidewarden Colossus", Body = "Human", Color = Color3.fromRGB(70, 100, 110), Scale = 2.6,
@@ -134,7 +134,7 @@ return {
 		Drops = { { Item = "SaltIron", Min = 8, Max = 8, Chance = 1 } },
 		Emberglass = 5,
 		Unlock = "Wyvern",
-		GearScore = 200,
+		GearScore = 165,
 	},
 	EmberHusk = {
 		Name = "Ember Husk", Body = "Human", Color = Color3.fromRGB(255, 110, 40),
@@ -145,7 +145,7 @@ return {
 			{ Kind = "Slam", Damage = 24, Radius = 8, Windup = 1.1, Recovery = 1.0, Cooldown = 6 },
 		},
 		Drops = { { Item = "Coins", Min = 10, Max = 20, Chance = 1 }, { Item = "SaltIron", Min = 1, Max = 2, Chance = 0.4 } },
-		GearScore = 180,
+		GearScore = 165,
 	},
 	SableVarr = {
 		Name = "Warlord Sable Varr", Body = "Human", Color = Color3.fromRGB(40, 10, 10), Scale = 1.5,
@@ -170,7 +170,7 @@ return {
 		},
 		Drops = { { Item = "Coins", Min = 500, Max = 500, Chance = 1 } },
 		Emberglass = 6,
-		GearScore = 240,
+		GearScore = 185,
 	},
 	-- Town NPCs that can fight
 	TownGuard = {

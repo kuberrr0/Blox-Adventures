@@ -10,7 +10,7 @@
 --   Overrides = { Parry = "rbxassetid://..." }   -- the whole file is played, not a region
 return {
 	Enabled = true,
-	AtlasId = "",
+	AtlasId = "rbxassetid://91142296189115",
 	Overrides = {},
 
 	-- Mixer: each group is a SoundGroup in SoundService. Players can't change these yet; tweak here.

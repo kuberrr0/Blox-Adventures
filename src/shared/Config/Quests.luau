@@ -62,7 +62,7 @@ return {
 		},
 		Rewards = { Coins = 200, Emberglass = 2, Recruits = { "Hale" } },
 		Next = "MQ7_Salt",
-		RecommendedGear = 160,
+		RecommendedGear = 150,
 	},
 	-- Chapter 3: Saltreach
 	MQ7_Salt = {
@@ -75,7 +75,7 @@ return {
 		},
 		Rewards = { Coins = 300, Emberglass = 2, Recruits = { "Isolde" } },
 		Next = "MQ8_Rift",
-		RecommendedGear = 200,
+		RecommendedGear = 165,
 	},
 	-- Chapter 4: The Rift
 	MQ8_Rift = {
@@ -86,7 +86,7 @@ return {
 			{ Type = "Kill", Enemy = "SableVarr", Count = 1, Text = "Defeat Warlord Sable Varr" },
 		},
 		Rewards = { Coins = 1000, Emberglass = 3 },
-		RecommendedGear = 240,
+		RecommendedGear = 185,
 		Ending = true,
 	},
 
