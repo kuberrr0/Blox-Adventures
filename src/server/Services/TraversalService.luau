@@ -10,6 +10,7 @@ local Regions = require(Shared.Config.Regions)
 local DataService = require(script.Parent.DataService)
 local CharacterService = require(script.Parent.CharacterService)
 local EnemyService = require(script.Parent.EnemyService)
+local FxService = require(script.Parent.FxService)
 
 local TraversalService = {}
 
@@ -60,6 +61,7 @@ local function setupPost(model)
 			DataService:MarkDirty(player)
 			Remotes.get("Notify"):FireClient(player, { Kind = "Unlock", Text = "Lantern lit: " .. (model:GetAttribute("PostName") or id) .. ". Fast travel unlocked." })
 			Remotes.get("LanternPostLit"):FireClient(player, { Lit = id })
+			FxService:Emit("LanternLit", { P = player, Pos = anchor.Position })
 		else
 			Remotes.get("LanternPostLit"):FireClient(player, { Open = true, From = id })
 		end
@@ -106,6 +108,7 @@ local function yank(player, model)
 		return
 	end
 	EnemyService:Stagger(e, 1.2)
+	FxService:Emit("Chain", { P = player, To = e.root.Position, Yank = true })
 	e.root.AssemblyLinearVelocity = offset.Unit * math.min(90, offset.Magnitude * 3) + Vector3.new(0, 18, 0)
 	CharacterService:MarkCombat(player)
 end
@@ -151,6 +154,12 @@ function TraversalService:Start()
 	Remotes.get("Chainhook").OnServerEvent:Connect(function(player, data)
 		if type(data) == "table" and data.Kind == "Enemy" then
 			yank(player, data.Model)
+		elseif type(data) == "table" and data.Kind == "Point" and typeof(data.Pos) == "Vector3" then
+			-- cosmetic only: show the chain to other players
+			local root = Util.getRoot(player.Character)
+			if root and (root.Position - data.Pos).Magnitude < 250 then
+				FxService:Emit("Chain", { P = player, To = data.Pos })
+			end
 		end
 	end)
 	Remotes.get("Glide").OnServerEvent:Connect(function(player, on)
@@ -172,6 +181,7 @@ function TraversalService:Start()
 			if not root then
 				return
 			end
+			FxService:Emit("Skyfall", { P = player, Pos = root.Position - Vector3.new(0, 2.5, 0), Radius = SKYFALL_RADIUS })
 			local hits = {}
 			for _, e in EnemyService:QueryRadius(root.Position, SKYFALL_RADIUS) do
 				local dir = e.root.Position - root.Position

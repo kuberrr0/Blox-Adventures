@@ -137,6 +137,9 @@ function CharacterService:MarkCombat(player)
 	local state = self.State[player]
 	if state then
 		state.lastCombat = os.clock()
+		if not player:GetAttribute("InCombat") then
+			player:SetAttribute("InCombat", true) -- music / idle stance on clients
+		end
 	end
 end
 
@@ -275,6 +278,8 @@ local function onCharacter(player, character)
 	state.climbing = false
 	player:SetAttribute("Mounted", nil)
 	player:SetAttribute("Blocking", false)
+	player:SetAttribute("Gliding", false)
+	player:SetAttribute("Climbing", false)
 	player:SetAttribute("Stamina", state.stamina)
 	local hum = character:WaitForChild("Humanoid", 10)
 	if not hum then
@@ -350,12 +355,14 @@ function CharacterService:Start()
 				state.glideEndedAt = os.clock()
 			end
 			state.gliding = on == true
+			player:SetAttribute("Gliding", state.gliding) -- other clients animate it
 		end
 	end)
 	Remotes.get("Climb").OnServerEvent:Connect(function(player, on)
 		local state = self.State[player]
 		if state then
 			state.climbing = on == true
+			player:SetAttribute("Climbing", state.climbing)
 		end
 	end)
 	Remotes.get("ToggleLantern").OnServerEvent:Connect(function(player)
@@ -433,6 +440,9 @@ function CharacterService:Start()
 					local stats = self:GetStats(player)
 					local freezing = region and region.Cold and not stats.ColdResist
 					player:SetAttribute("Freezing", freezing and true or false)
+					if player:GetAttribute("InCombat") and now - state.lastCombat > CombatConfig.OutOfCombatDelay then
+						player:SetAttribute("InCombat", false)
+					end
 					if freezing then
 						hum:TakeDamage(2)
 					elseif now - state.lastCombat > CombatConfig.OutOfCombatDelay and hum.Health < hum.MaxHealth then

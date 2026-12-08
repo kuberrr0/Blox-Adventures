@@ -15,6 +15,7 @@ local DataService = require(script.Parent.DataService)
 local CharacterService = require(script.Parent.CharacterService)
 local EnemyService = require(script.Parent.EnemyService)
 local EventBus = require(script.Parent.EventBus)
+local FxService = require(script.Parent.FxService)
 
 local MountService = {}
 
@@ -136,6 +137,7 @@ function MountService:Mount(player, id)
 	state.mountModel = model
 	state.mountDrain = def.GallopStaminaPerSec
 	player:SetAttribute("Mounted", id)
+	FxService:Emit("Mount", { P = player, Id = id, Pos = root.Position })
 	local profile = DataService:Get(player)
 	if profile and profile.activeMount ~= id then
 		profile.activeMount = id
@@ -149,6 +151,7 @@ function MountService:Dismount(player)
 		return
 	end
 	local hum = Util.getHumanoid(player.Character)
+	FxService:Emit("Dismount", { P = player, Id = state.mounted, Pos = Util.getRoot(player.Character) and Util.getRoot(player.Character).Position })
 	if state.mountModel then
 		state.mountModel:Destroy()
 	end
@@ -183,6 +186,7 @@ function MountService:Whistle(player, id)
 	if type(id) ~= "string" or not table.find(available, id) then
 		id = (profile and table.find(available, profile.activeMount)) and profile.activeMount or available[1]
 	end
+	FxService:Emit("Whistle", { P = player, Id = id })
 	self:Mount(player, id)
 end
 
@@ -217,6 +221,7 @@ function MountService:MountAttack(player)
 		Remotes.get("HitFeedback"):FireClient(player, hits)
 	end
 	Remotes.get("CombatState"):FireClient(player, { MountAttack = def.Attack.Name })
+	FxService:Emit("MountAttack", { P = player, Id = state.mounted, Pos = center, Radius = def.Attack.Radius })
 end
 
 -- Wild mounts + taming ----------------------------------------------------------------------

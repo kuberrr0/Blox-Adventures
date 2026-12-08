@@ -14,6 +14,7 @@ local DataService = require(script.Parent.DataService)
 local CharacterService = require(script.Parent.CharacterService)
 local EnemyService = require(script.Parent.EnemyService)
 local EventBus = require(script.Parent.EventBus)
+local FxService = require(script.Parent.FxService)
 
 local CombatService = {}
 
@@ -64,7 +65,7 @@ local function strike(player, root, step, opts)
 		end
 		local dealt = EnemyService:Damage(e, dmg, {
 			player = player, stagger = stagger, knockback = step.Knockback, direction = look,
-			heavy = opts.heavy, burn = opts.burn,
+			heavy = opts.heavy, burn = opts.burn, crit = crit,
 		})
 		table.insert(hits, { Position = e.root.Position, Damage = dealt, Crit = crit, Heavy = opts.heavy })
 	end
@@ -126,6 +127,7 @@ function CombatService:Attack(player, kind, payload)
 	state.lastAttackEnd = now + step.Windup + step.Recovery
 	CharacterService:MarkCombat(player)
 	CombatState:FireClient(player, { Swing = comboIndex, Heavy = kind == "Heavy", Windup = step.Windup })
+	FxService:Emit("Swing", { P = player, Heavy = kind == "Heavy", Combo = comboIndex, Windup = step.Windup, Weapon = stats.WeaponType })
 
 	task.delay(step.Windup, function()
 		if not Util.isAlive(player.Character) then
@@ -184,13 +186,14 @@ function CombatService:FireBow(player, state, root, payload)
 	tracer.CFrame = CFrame.lookAt(origin, endPos) * CFrame.new(0, 0, -dist / 2)
 	tracer.Parent = workspace
 	Debris:AddItem(tracer, 0.12)
+	FxService:Emit("Bow", { P = player, From = origin, To = endPos, Charge = charge })
 	CharacterService:MarkCombat(player)
 	if result then
 		local model = result.Instance:FindFirstAncestorOfClass("Model")
 		local e = model and EnemyService:Get(model)
 		if e then
 			local headshot = result.Instance.Name == "Head"
-			local dealt = EnemyService:Damage(e, dmg * (headshot and 1.5 or 1), { player = player, poise = dmg * 0.5 })
+			local dealt = EnemyService:Damage(e, dmg * (headshot and 1.5 or 1), { player = player, poise = dmg * 0.5, crit = headshot, arrow = true })
 			feedback(player, { { Position = result.Position, Damage = dealt, Crit = headshot } })
 		end
 	end
@@ -212,6 +215,7 @@ function CombatService:Dodge(player, direction)
 	state.iframeUntil = now + Config.DodgeIFrames
 	state.busyUntil = math.max(state.busyUntil, now + 0.25)
 	state.blocking = false
+	FxService:Emit("Dodge", { P = player, Dir = typeof(direction) == "Vector3" and direction or nil })
 end
 
 function CombatService:SetBlock(player, on)
@@ -273,6 +277,7 @@ function CombatService:Grab(player)
 	state.grabAt = os.clock()
 	CharacterService:MarkCombat(player)
 	CombatState:FireClient(player, { Grab = true })
+	FxService:Emit("Grab", { P = player })
 	-- auto-throw after 3 seconds
 	task.delay(3, function()
 		if state.grabbed == best and state.grabAt and os.clock() - state.grabAt >= 2.9 then
@@ -326,6 +331,7 @@ function CombatService:Throw(player)
 	local stats = CharacterService:GetStats(player)
 	e.root.CFrame = root.CFrame * CFrame.new(0, 1, -5)
 	e.root.AssemblyLinearVelocity = look * 70 + Vector3.new(0, 30, 0)
+	FxService:Emit("Throw", { P = player })
 	local hits = {}
 	local dealt = EnemyService:Damage(e, Config.ThrowDamage * stats.Damage, { player = player, stagger = 1.5 })
 	table.insert(hits, { Position = e.root.Position, Damage = dealt, Heavy = true })
@@ -355,6 +361,7 @@ function CombatService:Slam(player)
 	end
 	local stats = CharacterService:GetStats(player)
 	e.root.CFrame = root.CFrame * CFrame.new(0, -1, -3)
+	FxService:Emit("Slam", { P = player, Pos = e.root.Position, Wide = stats.Wrestler })
 	local hits = {}
 	local dealt = EnemyService:Damage(e, Config.SlamDamage * stats.Damage, { player = player, stagger = 2.0 })
 	table.insert(hits, { Position = e.root.Position, Damage = dealt, Heavy = true })
@@ -392,11 +399,12 @@ function CombatService:Finisher(player)
 	state.iframeUntil = now + Config.FinisherTime
 	EnemyService:Stagger(best, Config.FinisherTime + 0.2)
 	CombatState:FireClient(player, { Finisher = true, Target = best.model })
+	FxService:Emit("Finisher", { P = player, Target = best.model, Time = Config.FinisherTime })
 	task.delay(Config.FinisherTime * 0.6, function()
 		if best.hum.Health > 0 then
 			local weapon = Config.Weapons[stats.WeaponType] or Config.Weapons.Fists
 			local dmg = weapon.Heavy.Damage * stats.WeaponPower * stats.Damage * Config.FinisherDamageMultiplier
-			local dealt = EnemyService:Damage(best, math.max(dmg, best.hum.Health + 1), { player = player })
+			local dealt = EnemyService:Damage(best, math.max(dmg, best.hum.Health + 1), { player = player, crit = true, heavy = true, finisher = true })
 			feedback(player, { { Position = best.root.Position, Damage = dealt, Crit = true, Heavy = true } })
 		end
 	end)
@@ -418,6 +426,7 @@ function CombatService:DamagePlayer(player, amount, opts)
 		if now - state.dodgeStart <= Config.PerfectDodgeWindow + 0.05 then
 			state.riposteUntil = now + 1.5
 			CombatState:FireClient(player, { PerfectDodge = true })
+			FxService:Emit("PerfectDodge", { P = player })
 		end
 		return "dodged"
 	end
@@ -433,6 +442,7 @@ function CombatService:DamagePlayer(player, amount, opts)
 					EnemyService:Stagger(opts.enemy, Config.ParryStagger)
 				end
 				CombatState:FireClient(player, { Parry = true })
+				FxService:Emit("Parry", { P = player, Pos = root.Position:Lerp(opts.position, 0.35) + Vector3.new(0, 1, 0) })
 				return "parried"
 			end
 			amount *= Config.BlockDamageMultiplier
@@ -442,9 +452,11 @@ function CombatService:DamagePlayer(player, amount, opts)
 				player:SetAttribute("Blocking", false)
 				state.busyUntil = now + 1.0
 				CombatState:FireClient(player, { GuardBreak = true })
+				FxService:Emit("GuardBreak", { P = player })
 				amount /= Config.BlockDamageMultiplier
 			else
 				CombatState:FireClient(player, { Blocked = true })
+				FxService:Emit("Block", { P = player, Pos = root.Position:Lerp(opts.position, 0.3) + Vector3.new(0, 1, 0) })
 			end
 		end
 	end
@@ -461,6 +473,7 @@ function CombatService:DamagePlayer(player, amount, opts)
 		state.lastStandAt = now
 		hum.Health = 1
 		CombatState:FireClient(player, { LastStand = true })
+		FxService:Emit("LastStand", { P = player })
 		return "laststand"
 	end
 	-- getting hit drops a grabbed enemy
@@ -469,6 +482,7 @@ function CombatService:DamagePlayer(player, amount, opts)
 	end
 	hum.Health -= amount
 	CombatState:FireClient(player, { Hurt = amount })
+	FxService:Emit("Hurt", { P = player, Amount = amount, From = opts.position })
 	return "hit"
 end
 

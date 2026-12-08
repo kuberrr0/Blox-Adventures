@@ -5,7 +5,8 @@ local Controllers = script.Parent:WaitForChild("Controllers")
 local ORDER = {
 	"ProfileController", "HUDController", "CameraController", "MovementController", "CombatController",
 	"TraversalController", "MenuController", "MountController", "CampController", "DialogueController",
-	"MinigameController", "QuestController", "PartyController", "VisualController",
+	"MinigameController", "QuestController", "PartyController", "VisualController", "FxController",
+	"AnimationController", "WeatherController", "AmbienceController",
 }
 
 local loaded = {}
